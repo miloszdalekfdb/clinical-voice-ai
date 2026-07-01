@@ -30,9 +30,7 @@ SYSTEM_PROMPT = (
     "}"
 )
 
-USER_PROMPT_TEMPLATE = (
-    "Convert this consultation into a SOAP note:\n\n{transcript}"
-)
+USER_PROMPT_TEMPLATE = "Convert this consultation into a SOAP note:\n\n{transcript}"
 
 
 class LLMService:
@@ -64,9 +62,7 @@ class LLMService:
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {
                     "role": "user",
-                    "content": USER_PROMPT_TEMPLATE.format(
-                        transcript=transcript
-                    ),
+                    "content": USER_PROMPT_TEMPLATE.format(transcript=transcript),
                 },
             ],
             response_format={"type": "json_object"},

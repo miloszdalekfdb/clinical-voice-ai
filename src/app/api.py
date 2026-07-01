@@ -1,10 +1,12 @@
 """FastAPI application for clinical voice AI."""
 
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.responses import StreamingResponse
 
 from app.config import Settings, get_settings
 from app.llm_service import LLMService
 from app.schemas import GenerateNoteRequest, GenerateNoteResponse
+from app.streaming import StreamingLLMService
 
 app = FastAPI(
     title="Clinical Voice AI",
@@ -16,6 +18,13 @@ app = FastAPI(
 def get_llm_service(settings: Settings = Depends(get_settings)) -> LLMService:
     """Dependency provider for LLM service."""
     return LLMService(settings=settings)
+
+
+def get_streaming_service(
+    settings: Settings = Depends(get_settings),
+) -> StreamingLLMService:
+    """Dependency provider for streaming LLM service."""
+    return StreamingLLMService(settings=settings)
 
 
 @app.get("/health")
@@ -46,4 +55,20 @@ async def generate_note(
         soap_note=soap_note,
         model=llm_service._model,
         transcript_word_count=len(request.transcript.split()),
+    )
+
+
+@app.post("/generate/stream")
+async def generate_note_stream(
+    request: GenerateNoteRequest,
+    streaming_service: StreamingLLMService = Depends(get_streaming_service),
+) -> StreamingResponse:
+    """Stream a SOAP note generation token by token via SSE."""
+    return StreamingResponse(
+        streaming_service.stream_soap_note(request.transcript),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        },
     )
