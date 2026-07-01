@@ -12,6 +12,8 @@ dependencies = [
     "google-genai>=2.10.0",
     "anthropic[bedrock]>=0.115.0",
     "chromadb>=1.5.9",
+    "python-multipart>=0.0.32",
+    "gtts>=2.5.4",
 ]
 
 [build-system]

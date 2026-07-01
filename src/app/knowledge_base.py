@@ -32,8 +32,7 @@ class KnowledgeBase:
             ids=[g["id"] for g in guidelines],
             documents=[g["content"] for g in guidelines],
             metadatas=[
-                {"condition": g["condition"], "source": g["source"]}
-                for g in guidelines
+                {"condition": g["condition"], "source": g["source"]} for g in guidelines
             ],
         )
 

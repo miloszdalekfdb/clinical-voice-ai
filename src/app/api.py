@@ -1,6 +1,9 @@
 """FastAPI application for clinical voice AI."""
 
-from fastapi import Depends, FastAPI, HTTPException, status
+import json
+from collections.abc import AsyncGenerator
+
+from fastapi import Depends, FastAPI, HTTPException, UploadFile, status
 from fastapi.responses import StreamingResponse
 
 from app.config import Settings, get_settings
@@ -8,6 +11,7 @@ from app.llm_service import LLMService
 from app.rag_service import RAGService
 from app.schemas import GenerateNoteRequest, GenerateNoteResponse
 from app.streaming import StreamingLLMService
+from app.transcription import TranscriptionService
 
 app = FastAPI(
     title="Clinical Voice AI",
@@ -33,6 +37,13 @@ def get_rag_service(
 ) -> RAGService:
     """Dependency provider for RAG service."""
     return RAGService(settings=settings)
+
+
+def get_transcription_service(
+    settings: Settings = Depends(get_settings),
+) -> TranscriptionService:
+    """Dependency provider for transcription service."""
+    return TranscriptionService(settings=settings)
 
 
 @app.get("/health")
@@ -90,6 +101,93 @@ async def generate_rag_note(
     """Stream a RAG-enhanced SOAP note with clinical guideline grounding."""
     return StreamingResponse(
         rag_service.stream_rag_note(request.transcript),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        },
+    )
+
+
+@app.post("/transcribe")
+async def transcribe_audio(
+    file: UploadFile,
+    transcription_service: TranscriptionService = Depends(get_transcription_service),
+) -> dict[str, str]:
+    """Transcribe an audio file to text."""
+    if file.filename is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Filename is required",
+        )
+
+    audio_bytes = await file.read()
+
+    if len(audio_bytes) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Empty audio file",
+        )
+
+    try:
+        transcript = await transcription_service.transcribe(
+            audio_bytes=audio_bytes,
+            filename=file.filename,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(e),
+        ) from e
+
+    return {"transcript": transcript, "filename": file.filename}
+
+
+@app.post("/pipeline")
+async def full_pipeline(
+    file: UploadFile,
+    transcription_service: TranscriptionService = Depends(get_transcription_service),
+    rag_service: RAGService = Depends(get_rag_service),
+) -> StreamingResponse:
+    """Full pipeline: Audio → Transcription → RAG → Streaming SOAP Note."""
+    if file.filename is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Filename is required",
+        )
+
+    audio_bytes = await file.read()
+
+    if len(audio_bytes) == 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Empty audio file",
+        )
+
+    # Step 1: Transcribe
+    try:
+        transcript = await transcription_service.transcribe(
+            audio_bytes=audio_bytes,
+            filename=file.filename,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=str(e),
+        ) from e
+
+    # Step 2: Stream RAG-enhanced SOAP note
+    async def pipeline_stream() -> AsyncGenerator[str, None]:
+        """Stream transcription result then SOAP note generation."""
+        # Send transcript as first event
+        yield f"data: {json.dumps({'transcript': transcript})}\n\n"
+
+        # Stream the RAG note
+        async for event in rag_service.stream_rag_note(transcript):
+            yield event
+
+    return StreamingResponse(
+        pipeline_stream(),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
