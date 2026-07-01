@@ -3,7 +3,7 @@
 import json
 from collections.abc import AsyncGenerator
 
-from openai import AzureOpenAI
+import anthropic
 
 from app.config import Settings
 
@@ -28,43 +28,34 @@ USER_PROMPT_TEMPLATE = "Convert this consultation into a SOAP note:\n\n{transcri
 
 
 class StreamingLLMService:
-    """Handles streaming interactions with Azure OpenAI."""
+    """Handles streaming interactions with Anthropic via AWS Bedrock."""
 
     def __init__(self, settings: Settings) -> None:
-        self._client = AzureOpenAI(
-            azure_endpoint=settings.azure_openai_endpoint,
-            api_key=settings.azure_openai_api_key,
-            api_version=settings.azure_openai_api_version,
+        self._client = anthropic.AsyncAnthropicBedrock(
+            aws_access_key=settings.aws_access_key_id,
+            aws_secret_key=settings.aws_secret_access_key,
+            aws_region=settings.aws_region,
         )
-        self._model = settings.azure_openai_model
+        self._model = settings.bedrock_model_id
 
     async def stream_soap_note(self, transcript: str) -> AsyncGenerator[str, None]:
         """Stream a SOAP note generation token by token.
 
         Yields Server-Sent Event formatted strings.
-
-        Args:
-            transcript: Raw clinical consultation text.
-
-        Yields:
-            SSE-formatted strings containing tokens or control events.
         """
-        stream = self._client.chat.completions.create(
+        async with self._client.messages.stream(
             model=self._model,
+            max_tokens=1024,
+            system=SYSTEM_PROMPT,
             messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
                 {
                     "role": "user",
                     "content": USER_PROMPT_TEMPLATE.format(transcript=transcript),
                 },
             ],
-            stream=True,
-        )
-
-        for chunk in stream:
-            if chunk.choices and chunk.choices[0].delta.content:
-                token = chunk.choices[0].delta.content
-                event_data = json.dumps({"token": token})
+        ) as stream:
+            async for text in stream.text_stream:
+                event_data = json.dumps({"token": text})
                 yield f"data: {event_data}\n\n"
 
         yield 'data: {"done": true}\n\n'

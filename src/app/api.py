@@ -5,6 +5,7 @@ from fastapi.responses import StreamingResponse
 
 from app.config import Settings, get_settings
 from app.llm_service import LLMService
+from app.rag_service import RAGService
 from app.schemas import GenerateNoteRequest, GenerateNoteResponse
 from app.streaming import StreamingLLMService
 
@@ -25,6 +26,13 @@ def get_streaming_service(
 ) -> StreamingLLMService:
     """Dependency provider for streaming LLM service."""
     return StreamingLLMService(settings=settings)
+
+
+def get_rag_service(
+    settings: Settings = Depends(get_settings),
+) -> RAGService:
+    """Dependency provider for RAG service."""
+    return RAGService(settings=settings)
 
 
 @app.get("/health")
@@ -66,6 +74,22 @@ async def generate_note_stream(
     """Stream a SOAP note generation token by token via SSE."""
     return StreamingResponse(
         streaming_service.stream_soap_note(request.transcript),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+        },
+    )
+
+
+@app.post("/generate/rag")
+async def generate_rag_note(
+    request: GenerateNoteRequest,
+    rag_service: RAGService = Depends(get_rag_service),
+) -> StreamingResponse:
+    """Stream a RAG-enhanced SOAP note with clinical guideline grounding."""
+    return StreamingResponse(
+        rag_service.stream_rag_note(request.transcript),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

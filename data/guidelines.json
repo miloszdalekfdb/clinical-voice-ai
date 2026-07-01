@@ -1,0 +1,50 @@
+[
+  {
+    "id": "tension-headache-01",
+    "condition": "Tension-type headache",
+    "source": "NICE CKS",
+    "content": "Tension-type headache is the most common primary headache disorder. First-line treatment is simple analgesia: paracetamol 1g up to four times daily or ibuprofen 400mg up to three times daily. Advise patients to avoid medication overuse (no more than 15 days per month for paracetamol, 10 days for NSAIDs). Non-pharmacological approaches include stress management, regular exercise, adequate sleep, and limiting caffeine. Refer to neurology if headaches are daily, not responding to treatment, or if red flags are present."
+  },
+  {
+    "id": "hypertension-01",
+    "condition": "Hypertension",
+    "source": "NICE NG136",
+    "content": "Stage 1 hypertension is clinic BP 140/90 to 159/99 mmHg with ABPM/HBPM average 135/85 to 149/94. Offer antihypertensive treatment if: under 80 with stage 1 hypertension and target organ damage, cardiovascular disease, renal disease, diabetes, or 10-year cardiovascular risk over 10%. First-line treatment: ACE inhibitor or ARB (age under 55 or type 2 diabetes), calcium channel blocker (age 55 or over, or Black African/Caribbean). Target clinic BP below 140/90 for under 80s."
+  },
+  {
+    "id": "type2-diabetes-01",
+    "condition": "Type 2 Diabetes",
+    "source": "NICE NG28",
+    "content": "First-line pharmacological treatment is metformin. Start at 500mg once daily, titrate gradually to minimise GI side effects. Target HbA1c is 48 mmol/mol (6.5%) for monotherapy, 53 mmol/mol (7.0%) for dual therapy. If HbA1c rises above target on metformin alone, consider adding: sulfonylurea, pioglitazone, DPP-4 inhibitor, SGLT2 inhibitor, or GLP-1 receptor agonist. SGLT2 inhibitors are preferred if cardiovascular disease or heart failure is present."
+  },
+  {
+    "id": "type2-diabetes-02",
+    "condition": "Type 2 Diabetes Monitoring",
+    "source": "NICE NG28",
+    "content": "Monitor HbA1c every 3-6 months until stable, then every 6 months. Annual review should include: BMI, blood pressure, lipid profile, renal function (eGFR and ACR), foot examination, eye screening referral, and cardiovascular risk assessment. Refer to specialist diabetes services if: HbA1c remains above 58 mmol/mol on dual therapy, recurrent hypoglycaemia, or diagnostic uncertainty."
+  },
+  {
+    "id": "chest-pain-01",
+    "condition": "Acute chest pain",
+    "source": "NICE CG95",
+    "content": "For patients presenting with acute chest pain, assess for life-threatening causes: acute coronary syndrome, pulmonary embolism, aortic dissection, tension pneumothorax. Use clinical judgement and validated tools. For suspected ACS: 12-lead ECG within 10 minutes, high-sensitivity troponin at presentation and 3 hours. If STEMI confirmed, immediate referral for primary PCI. For stable chest pain of recent onset, consider QRISK and refer for investigation if appropriate."
+  },
+  {
+    "id": "depression-01",
+    "condition": "Depression",
+    "source": "NICE NG222",
+    "content": "For less severe depression, offer guided self-help, group CBT, group behavioural activation, or individual CBT. For more severe depression, offer individual CBT, behavioural activation, or antidepressant medication (SSRI first-line). If prescribing an SSRI, sertraline is generally first choice. Review within 2 weeks of starting. Warn about initial worsening and discontinuation symptoms. Combination of psychological therapy and medication may be considered for moderate to severe depression."
+  },
+  {
+    "id": "copd-01",
+    "condition": "COPD",
+    "source": "NICE NG115",
+    "content": "Confirm COPD diagnosis with post-bronchodilator spirometry showing FEV1/FVC ratio below 0.7. First-line treatment: short-acting bronchodilator (SABA or SAMA) as needed. If still symptomatic: offer LABA plus LAMA if no asthmatic features, or LABA plus ICS if asthmatic features or steroid-responsive. Refer to pulmonary rehabilitation for all patients with functional breathlessness. Smoking cessation is the single most effective intervention to slow progression."
+  },
+  {
+    "id": "uti-01",
+    "condition": "Urinary tract infection",
+    "source": "NICE NG109",
+    "content": "For uncomplicated lower UTI in women: first-line nitrofurantoin 100mg modified-release twice daily for 3 days (if eGFR >45). Second-line: trimethoprim 200mg twice daily for 3 days (if low risk of resistance). Third-line: pivmecillinam 400mg initial dose then 200mg three times daily for 3 days. Advise adequate hydration. For recurrent UTI (3+ episodes per year): consider antibiotic prophylaxis, self-start antibiotics, or non-antibiotic prevention (cranberry products, vaginal oestrogen in postmenopausal women)."
+  }
+]
